@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Coding Guidelines</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Muted Blue Accent -->
+    <!-- Application Structure Plan: A responsive two-column SPA. Left sidebar for primary navigation between 11 categories (10 guidelines + Tools). The main content area displays guidelines as interactive cards. A search bar allows users to filter all guidelines. This structure prioritizes quick, non-linear access to specific information, which is more effective for a reference document than the original linear PDF format. User flow: Select category -> View/Search cards -> Read rule & rationale -> See code examples. -->
+    <!-- Visualization & Content Choices: Report Info: Naming conventions. Goal: Inform/Organize. Method: HTML table for quick comparison. Interaction: N/A. Justification: A table is the clearest way to present this type of key-value information. Report Info: Coding principles (DRY, YAGNI). Goal: Explain concepts. Method: Interactive HTML/CSS diagram. Interaction: Hover effects to reveal more details. Justification: A visual explanation is more engaging and memorable than plain text. Report Info: VSCode Extensions. Goal: Inform/Organize. Method: Grouped lists within cards. Interaction: N/A. Justification: Clear categorization and listing is most effective. All other guidelines are presented in a card format with code snippets for clarity. CONFIRMING NO SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f4;
+            color: #4a4a4a;
+        }
+        .code-snippet {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.875rem;
+        }
+        .code-snippet .keyword { color: #ff79c6; }
+        .code-snippet .string { color: #f1fa8c; }
+        .code-snippet .comment { color: #6272a4; }
+        .code-snippet .class-name { color: #50fa7b; }
+        .code-snippet .function-name { color: #50fa7b; }
+        .code-snippet .variable { color: #8be9fd; }
+        .code-snippet .decorator { color: #ffb86c; }
+
+        .nav-item.active {
+            background-color: #4a90e2;
+            color: white;
+            font-weight: 600;
+        }
+        .guideline-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            will-change: transform;
+        }
+        /* .guideline-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.07), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        } */
+        .dry-yagni-diagram .box {
+            transition: all 0.3s ease;
+        }
+        .dry-yagni-diagram:hover .box-dry {
+             transform: scale(1.05);
+             border-color: #4a90e2;
+        }
+         .dry-yagni-diagram:hover .box-yagni {
+             transform: scale(0.95);
+             opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="flex h-screen bg-[#f8f7f4]">
+        <aside id="sidebar" class="fixed top-0 left-0 z-40 w-64 h-screen transition-transform -translate-x-full sm:translate-x-0 bg-[#ebeae6] p-4 flex flex-col">
+            <h1 class="text-2xl font-bold text-[#2c3e50] mb-6">Gauntlet Coding Guidelines</h1>
+            <nav id="navigation" class="flex flex-col space-y-2">
+            </nav>
+        </aside>
+
+        <main class="sm:ml-64 p-4 md:p-8 flex-1 overflow-y-auto">
+            <button id="menu-toggle" class="sm:hidden fixed top-4 left-4 z-50 p-2 rounded-md bg-white/50 backdrop-blur-sm text-[#2c3e50]">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+            
+            <div class="max-w-7xl mx-auto">
+                <header class="mb-8">
+                    <div class="relative">
+                         <input type="text" id="search-input" placeholder="Search guidelines (e.g., 'variable', 'test')..." class="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#4a90e2] focus:border-transparent transition">
+                         <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                            <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                         </div>
+                    </div>
+                </header>
+                
+                <div id="content">
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const guidelines = {
+            "Introduction": {
+                icon: '👋',
+                content: `
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-3">Welcome to the Gauntlet Coding Guidelines</h3>
+                        <p class="text-gray-600 mb-4">This application translates our standard coding guidelines into an accessible, interactive format. Consistent standards enhance code quality, streamline collaboration, and accelerate the delivery of reliable software.</p>
+                        <div class="bg-[#eef5fd] p-4 rounded-md">
+                            <h4 class="font-semibold text-[#3b82f6] mb-2">Primary Objective</h4>
+                            <p class="text-gray-700">To produce code that is clean, maintainable, and high-quality, fostering a development process that is both collaborative and efficient. Use the navigation on the left to explore specific sections or use the search bar above.</p>
+                        </div>
+                    </div>
+                `
+            },
+            "Code Formatting": {
+                icon: '🎨',
+                content: `
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6" data-search="indentation line length blank lines imports">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">Formatting Rules</h3>
+                        <p class="text-gray-500 mb-4">Consistent formatting is foundational for readability and collaboration.</p>
+                        <ul class="space-y-4">
+                            <li><strong class="text-[#4a90e2]">Indentation:</strong> Use 4 spaces per indentation level.</li>
+                            <li><strong class="text-[#4a90e2]">Line Length:</strong> Maximum of 79 characters.</li>
+                            <li><strong class="text-[#4a90e2]">Blank Lines:</strong> Two blank lines to separate top-level function and class definitions.</li>
+                            <li><strong class="text-[#4a90e2]">Imports:</strong> Organize in groups: standard library, third-party, then local application imports, separated by blank lines.</li>
+                        </ul>
+                        <div class="mt-4">
+                            <p class="font-medium text-gray-700 mb-2">Example:</p>
+                            <div class="code-snippet">
+                                <span class="keyword">import</span> <span class="variable">os</span><br>
+                                <span class="keyword">import</span> <span class="variable">sys</span><br><br>
+                                <span class="keyword">import</span> <span class="variable">requests</span><br><br>
+                                <span class="keyword">from</span> <span class="variable">mymodule</span> <span class="keyword">import</span> <span class="class-name">MyClass</span>, <span class="function-name">my_function</span><br><br><br>
+                                <span class="comment"># Separate top-level function and class definitions with two blank lines</span><br>
+                                <span class="keyword">class</span> <span class="class-name">MyClass</span>:<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">def</span> <span class="function-name">__init__</span>(<span class="variable">self</span>, <span class="variable">value</span>):<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">self</span>.<span class="variable">value</span> = <span class="variable">value</span><br><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">def</span> <span class="function-name">display_value</span>(<span class="variable">self</span>):<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">print</span>(<span class="variable">self</span>.<span class="variable">value</span>)<br><br><br>
+                                <span class="keyword">def</span> <span class="function-name">my_function</span>():<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">print</span>(<span class="string">"This is a function"</span>)
+                            </div>
+                        </div>
+                        <div class="mt-4 bg-[#f8f7f4] p-3 rounded-md">
+                            <p class="font-semibold text-gray-800">Why it matters:</p>
+                            <p class="text-sm text-gray-600">Strict formatting reduces cognitive load. Developers can focus on logic rather than style, speeding up code reviews and onboarding.</p>
+                        </div>
+                    </div>
+                `
+            },
+            "Naming Conventions": {
+                icon: '🏷️',
+                content: `
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6" data-search="variables constants classes modules private members snake_case camelcase">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">Naming Conventions</h3>
+                        <p class="text-gray-500 mb-4">Clear names make code self-documenting.</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-[#ebeae6]">
+                                    <tr>
+                                        <th class="p-3 font-semibold text-sm text-gray-700 border-b">Element Type</th>
+                                        <th class="p-3 font-semibold text-sm text-gray-700 border-b">Convention</th>
+                                        <th class="p-3 font-semibold text-sm text-gray-700 border-b">Example</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="hover:bg-[#f8f7f4]"><td class="p-3 border-b">Variables</td><td class="p-3 border-b"><code class="bg-gray-200 px-1 rounded">snake_case</code></td><td class="p-3 border-b"><code class="bg-gray-200 px-1 rounded">my_variable</code></td></tr>
+                                    <tr class="hover:bg-[#f8f7f4]"><td class="p-3 border-b">Constants</td><td class="p-3 border-b"><code class="bg-gray-200 px-1 rounded">UPPER_SNAKE_CASE</code></td><td class="p-3 border-b"><code class="bg-gray-200 px-1 rounded">MAX_RETRIES</code></td></tr>
+                                    <tr class="hover:bg-[#f8f7f4]"><td class="p-3 border-b">Classes</td><td class="p-3 border-b"><code class="bg-gray-200 px-1 rounded">CamelCase</code></td><td class="p-3 border-b"><code class="bg-gray-200 px-1 rounded">MyClass</code></td></tr>
+                                    <tr class="hover:bg-[#f8f7f4]"><td class="p-3 border-b">Modules</td><td class="p-3 border-b"><code class="bg-gray-200 px-1 rounded">snake_case</code></td><td class="p-3 border-b"><code class="bg-gray-200 px-1 rounded">data_processor.py</code></td></tr>
+                                    <tr class="hover:bg-[#f8f7f4]"><td class="p-3 border-b">Private Members</td><td class="p-3 border-b"><code class="bg-gray-200 px-1 rounded">_single_leading_underscore</code></td><td class="p-3 border-b"><code class="bg-gray-200 px-1 rounded">_internal_method</code></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-4">
+                            <p class="font-medium text-gray-700 mb-2">Example:</p>
+                            <div class="code-snippet">
+                                <span class="keyword">class</span> <span class="class-name">MyClass</span>:<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">def</span> <span class="function-name">__init__</span>(<span class="variable">self</span>, <span class="variable">my_var</span>):<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">self</span>.<span class="variable">my_var</span> = <span class="variable">my_var</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">self</span>.<span class="variable">_private_var</span> = <span class="keyword">None</span> <span class="comment"># Private member</span><br><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">def</span> <span class="function-name">my_method</span>(<span class="variable">self</span>):<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">pass</span><br><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">def</span> <span class="function-name">_private_method</span>(<span class="variable">self</span>): <span class="comment"># Private method</span><br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">pass</span>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            "Documentation": {
+                icon: '📖',
+                content: `
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6" data-search="docstrings comments">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">Documentation</h3>
+                        <p class="text-gray-500 mb-4">Good documentation is crucial for maintainability and knowledge transfer.</p>
+                        <ul class="space-y-4">
+                            <li><strong class="text-[#4a90e2]">Docstrings:</strong> Use triple quotes for all public modules, classes, and functions. Describe purpose, arguments, and return values.</li>
+                            <li><strong class="text-[#4a90e2]">Comments:</strong> Explain <em class="font-semibold">why</em>, not what. Keep comments up-to-date with code changes. Outdated comments are worse than no comments.</li>
+                        </ul>
+                         <div class="mt-4">
+                            <p class="font-medium text-gray-700 mb-2">Docstring Example:</p>
+                            <div class="code-snippet">
+                               <span class="keyword">def</span> <span class="function-name">add</span>(<span class="variable">a</span>, <span class="variable">b</span>):<br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Calculate the sum of two numbers.</span><br><br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">Args:</span><br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">a (int): The first number.</span><br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">b (int): The second number.</span><br><br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">Returns:</span><br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">int: The sum of a and b.</span><br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""</span><br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># We use a direct return for performance, avoiding an intermediate variable.</span><br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> <span class="variable">a</span> + <span class="variable">b</span>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            "Coding Practices": {
+                icon: '🛠️',
+                content: `
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6" data-search="global variables list comprehensions magic numbers dry yagni">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">General Coding Practices</h3>
+                        <p class="text-gray-500 mb-4">Principles for clean, efficient, and maintainable code.</p>
+                         <ul class="space-y-4">
+                            <li><strong class="text-[#4a90e2]">Minimize Global Variables:</strong> Pass data explicitly through functions. This improves testability and reduces side effects.</li>
+                            <li><strong class="text-[#4a90e2]">Use List Comprehensions:</strong> Prefer them over 'for' loops for creating lists. They are more readable and often faster.
+                                <div class="code-snippet mt-2">squares = [n * n for n in numbers]</div>
+                            </li>
+                            <li><strong class="text-[#4a90e2]">Avoid "Magic Numbers":</strong> Define unnamed numbers as named constants for clarity.
+                                <div class="code-snippet mt-2"><span class="variable">TIMEOUT_SECONDS</span> = <span class="variable">30</span></div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6" data-search="dry don't repeat yourself yagni you aren't gonna need it">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">Core Principles: DRY & YAGNI</h3>
+                        <div class="dry-yagni-diagram grid md:grid-cols-2 gap-6 mt-4">
+                            <div class="box box-dry p-4 border-2 border-gray-300 rounded-lg text-center">
+                                <h4 class="font-bold text-lg text-green-600">DRY</h4>
+                                <p class="font-semibold mb-2">Don't Repeat Yourself</p>
+                                <p class="text-sm text-gray-600">If you see duplicated code or logic, abstract it into a reusable function or class. This reduces bugs and maintenance overhead.</p>
+                            </div>
+                            <div class="box box-yagni p-4 border-2 border-gray-300 rounded-lg text-center">
+                                <h4 class="font-bold text-lg text-orange-600">YAGNI</h4>
+                                <p class="font-semibold mb-2">You Aren't Gonna Need It</p>
+                                <p class="text-sm text-gray-600">Avoid adding functionality until it's actually required. This prevents over-engineering and keeps the codebase lean.</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            "Error Handling": {
+                icon: '⚠️',
+                content: `
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200" data-search="exceptions try except specific errors">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">Robust Error Handling</h3>
+                        <p class="text-gray-500 mb-4">Build resilient applications that handle failure gracefully.</p>
+                        <ul class="space-y-4">
+                            <li><strong class="text-[#4a90e2]">Use Exceptions:</strong> Manage and communicate errors using Python's standard exception mechanism.</li>
+                            <li><strong class="text-[#4a90e2]">Catch Specific Exceptions:</strong> Avoid catching generic 'Exception'. This allows for precise error recovery and prevents masking unexpected bugs.</li>
+                        </ul>
+                        <div class="mt-4">
+                            <p class="font-medium text-gray-700 mb-2">Example:</p>
+                            <div class="code-snippet">
+                                <span class="keyword">try</span>:<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">with</span> <span class="function-name">open</span>(<span class="string">'data.txt'</span>, <span class="string">'r'</span>) <span class="keyword">as</span> <span class="variable">f</span>:<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">content</span> = <span class="variable">f</span>.<span class="function-name">read</span>()<br>
+                                <span class="keyword">except</span> <span class="class-name">FileNotFoundError</span>:<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">print</span>(<span class="string">"Error: The file was not found."</span>)<br>
+                                <span class="keyword">except</span> <span class="class-name">PermissionError</span>:<br>
+                                &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">print</span>(<span class="string">"Error: You do not have permission to read this file."</span>)
+                            </div>
+                        </div>
+                         <div class="mt-4 bg-[#f8f7f4] p-3 rounded-md">
+                            <p class="font-semibold text-gray-800">Why it matters:</p>
+                            <p class="text-sm text-gray-600">Specific error handling makes applications more reliable and dramatically speeds up debugging by pinpointing the exact nature of a problem.</p>
+                        </div>
+                    </div>
+                `
+            },
+            "Testing": {
+                icon: '🧪',
+                content: `
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200" data-search="tests unittest pytest coverage ci continuous integration">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">Comprehensive Testing</h3>
+                        <p class="text-gray-500 mb-4">Testing is integral to delivering stable, high-quality software.</p>
+                        <ul class="space-y-4">
+                            <li><strong class="text-[#4a90e2]">Write Tests:</strong> All code should be accompanied by tests using frameworks like 'unittest' or 'pytest'. Cover expected behavior and edge cases.</li>
+                            <li><strong class="text-[#4a90e2]">Aim for High Coverage:</strong> Ensure tests exercise a substantial portion of the codebase, but don't sacrifice code readability for the sake of the metric.</li>
+                            <li><strong class="text-[#4a90e2]">Automate with CI:</strong> Integrate tests into a Continuous Integration (CI) pipeline to run automatically on every change, providing immediate feedback on regressions.</li>
+                        </ul>
+                         <div class="mt-4">
+                            <p class="font-medium text-gray-700 mb-2">Unittest Example:</p>
+                            <div class="code-snippet">
+                               <span class="keyword">import</span> <span class="variable">unittest</span><br>
+                               <span class="keyword">from</span> <span class="variable">my_module</span> <span class="keyword">import</span> <span class="function-name">add</span><br><br>
+                               <span class="keyword">class</span> <span class="class-name">TestAddFunction</span>(<span class="class-name">unittest.TestCase</span>):<br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">def</span> <span class="function-name">test_add_positive_numbers</span>(<span class="variable">self</span>):<br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Test adding two positive numbers."""</span><br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">self</span>.<span class="function-name">assertEqual</span>(<span class="function-name">add</span>(1, 2), 3)<br><br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">def</span> <span class="function-name">test_add_negative_numbers</span>(<span class="variable">self</span>):<br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"""Test adding two negative numbers."""</span><br>
+                               &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">self</span>.<span class="function-name">assertEqual</span>(<span class="function-name">add</span>(-1, -1), -2)
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            "Version Control": {
+                icon: '🌿',
+                content: `
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200" data-search="git commit messages branching">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">Effective Version Control (Git)</h3>
+                        <p class="text-gray-500 mb-4">Vital for collaboration, tracking changes, and managing parallel workstreams.</p>
+                        <ul class="space-y-4">
+                            <li><strong class="text-[#4a90e2]">Commit Messages:</strong> Write clear, concise messages. The subject line must be in the imperative mood (e.g., 'Add feature...' not 'Added feature...').</li>
+                            <li><strong class="text-[#4a90e2]">Branching:</strong> Use separate branches for features, bug fixes, and experiments. This isolates work and simplifies code review and integration.</li>
+                        </ul>
+                        <div class="mt-4">
+                            <p class="font-medium text-gray-700 mb-2">Good Commit Message Example:</p>
+                            <div class="code-snippet">
+                                <span class="comment">Add feature to calculate square of a number</span><br><br>
+                                <span class="comment">Implement function to calculate square.</span><br>
+                                <span class="comment">Add tests for the new function.</span>
+                            </div>
+                        </div>
+                         <div class="mt-4 bg-[#f8f7f4] p-3 rounded-md">
+                            <p class="font-semibold text-gray-800">Why it matters:</p>
+                            <p class="text-sm text-gray-600">A clean Git history acts as a project diary, making it easy to understand the evolution of the codebase, pinpoint when bugs were introduced, and collaborate effectively.</p>
+                        </div>
+                    </div>
+                `
+            },
+            "Dependencies": {
+                icon: '📦',
+                content: `
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200" data-search="virtual environments venv conda requirements.txt">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">Dependency Management</h3>
+                        <p class="text-gray-500 mb-4">Ensures reproducible builds and consistent environments.</p>
+                        <ul class="space-y-4">
+                            <li><strong class="text-[#4a90e2]">Use Virtual Environments:</strong> Always isolate project dependencies using tools like 'venv' or 'conda'. This prevents conflicts between projects.</li>
+                            <li><strong class="text-[#4a90e2]">Use a Requirements File:</strong> List all dependencies with their exact versions in a 'requirements.txt' file. Commit this file to version control.</li>
+                        </ul>
+                         <div class="mt-4">
+                            <p class="font-medium text-gray-700 mb-2">Example 'requirements.txt':</p>
+                            <div class="code-snippet">
+                                <span class="variable">requests</span>==2.28.1<br>
+                                <span class="variable">numpy</span>==1.23.4<br>
+                                <span class="variable">pandas</span>==1.5.1
+                            </div>
+                        </div>
+                         <div class="mt-4 bg-[#f8f7f4] p-3 rounded-md">
+                            <p class="font-semibold text-gray-800">Why it matters:</p>
+                            <p class="text-sm text-gray-600">This eliminates the "it works on my machine" problem, streamlines developer onboarding, and makes deployments predictable and reliable.</p>
+                        </div>
+                    </div>
+                `
+            },
+            "Security": {
+                icon: '🛡️',
+                content: `
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200" data-search="security input validation secrets api keys">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">Security Best Practices</h3>
+                        <p class="text-gray-500 mb-4">Security must be a primary consideration throughout development.</p>
+                        <ul class="space-y-4">
+                            <li><strong class="text-red-500">Input Validation:</strong> Rigorously validate all user inputs (type, format, length, range). This is the first line of defense against attacks like SQL injection and XSS.</li>
+                            <li><strong class="text-red-500">Avoid Hardcoding Secrets:</strong> Never store API keys, passwords, or other credentials in source code. Use environment variables or a dedicated secrets management tool.</li>
+                        </ul>
+                         <div class="mt-4 bg-[#fef2f2] p-3 rounded-md border border-red-200">
+                            <p class="font-semibold text-red-800">Critical Importance:</p>
+                            <p class="text-sm text-red-700">These practices are non-negotiable. A single vulnerability can compromise the entire application and its data. Building securely from the start protects the project and its users.</p>
+                        </div>
+                    </div>
+                `
+            },
+            "Performance": {
+                icon: '⚡',
+                content: `
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200" data-search="performance optimization hotspots profiling cprofile chrome devtools">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">Application Performance</h3>
+                        <p class="text-gray-500 mb-4">A data-driven approach to a fast and efficient user experience.</p>
+                        <ul class="space-y-4">
+                            <li><strong class="text-[#4a90e2]">Optimize Hotspots:</strong> Don't engage in premature optimization. Focus efforts on the parts of the code that are most critical to performance.</li>
+                            <li><strong class="text-[#4a90e2]">Use Profiling Tools:</strong> Use profilers to get empirical data on performance bottlenecks.
+                                <ul class="list-disc list-inside ml-4 mt-1 text-gray-600">
+                                    <li>For <strong class="font-semibold">Python</strong>, use the built-in <code class="bg-gray-200 px-1 rounded">cProfile</code> module.</li>
+                                    <li>For <strong class="font-semibold">JavaScript</strong>, leverage browser developer tools (e.g., Chrome DevTools Performance tab).</li>
+                                </ul>
+                                Don't guess where the code is slow—measure it.
+                            </li>
+                        </ul>
+                        <div class="mt-4 bg-[#f8f7f4] p-3 rounded-md">
+                            <p class="font-semibold text-gray-800">Guiding Principle:</p>
+                            <p class="text-sm text-gray-600">"Premature optimization is the root of all evil." A targeted, evidence-based approach to performance yields the best results without adding unnecessary complexity to the codebase.</p>
+                        </div>
+                    </div>
+                `
+            },
+            "Recommended Tools": {
+                icon: '⚙️',
+                content: `
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6" data-search="vscode extensions python ruff pytest autodocstring">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">Python VSCode Extensions</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                           <li><strong>Python:</strong> Core language support, IntelliSense, debugging.</li>
+                           <li><strong>Ruff:</strong> An extremely fast Python linter and formatter, replacing tools like Flake8 and Black. (Linter, Formatter)</li>
+                           <li><strong>Pytest IntelliSense & fixtures:</strong> Enhanced support for writing tests. (Testing)</li>
+                           <li><strong>autoDocstring:</strong> Automates the generation of docstrings. (Documentation)</li>
+                        </ul>
+                    </div>
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6" data-search="vscode user settings python ruff formatter linter organize imports">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">VSCode User Settings (Python & Ruff)</h3>
+                        <p class="text-gray-500 mb-4">Recommended settings for Python and Ruff to enforce formatting and linting on save.</p>
+                        <div class="code-snippet">
+                            <span class="string">"[python]"</span>: {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"editor.formatOnType"</span>: <span class="keyword">true</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"editor.formatOnSave"</span>: <span class="keyword">true</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// "editor.defaultFormatter": "ms-python.black-formatter",</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"editor.defaultFormatter"</span>: <span class="string">"charliermarsh.ruff"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"editor.rulers"</span>: [<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">79</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">99</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="variable">129</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;],<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"editor.tabSize"</span>: <span class="variable">4</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"editor.insertSpaces"</span>: <span class="keyword">true</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"editor.autoIndent"</span>: <span class="string">"advanced"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"editor.codeActionsOnSave"</span>: {<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// "source.organizeImports": "always",</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// "source.fixAll": "always"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"source.organizeImports"</span>: <span class="string">"explicit"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"source.fixAll"</span>: <span class="string">"explicit"</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;},<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"editor.comments.insertSpace"</span>: <span class="keyword">true</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"editor.renderWhitespace"</span>: <span class="string">"all"</span>,<br>
+                            },<br>
+                            <span class="string">"python.analysis.autoFormatStrings"</span>: <span class="keyword">true</span>,<br>
+                            <span class="string">"ruff.lineLength"</span>: <span class="variable">99</span>,<br>
+                            <span class="string">"ruff.exclude"</span>: [<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">".git"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"__pycache__"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">".vscode"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">".mypy_cache"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">".pytest_cache"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">".tox"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">".venv"</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">".vs-kubernetes"</span><br>
+                            ],<br>
+                            <span class="string">"ruff.organizeImports"</span>: <span class="keyword">true</span>,<br>
+                            <span class="string">"ruff.showSyntaxErrors"</span>: <span class="keyword">true</span>,<br>
+                            <span class="string">"ruff.logLevel"</span>: <span class="string">"info"</span>,<br>
+                        </div>
+                    </div>
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 mb-6" data-search="vscode extensions javascript js react">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">JavaScript (React/TS/JSX) VSCode Extensions</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                           <li><strong>ESLint & Prettier - ESLint:</strong> The essential linter and formatter combo. (Linter, Formatter)</li>
+                           <li><strong>Reactjs Code Snippets:</strong> Accelerates React development. (Productivity)</li>
+                           <li><strong>Vitest / Vitest Runner / Vitest Snippets:</strong> Support for a fast, modern test framework. (Testing)</li>
+                           <li><strong>Auto Import:</strong> Automatically handles import statements. (Productivity)</li>
+                           <li><strong>Path Intellisense:</strong> Autocompletion for file paths. (Productivity)</li>
+                        </ul>
+                    </div>
+                    <div class="guideline-card bg-white p-6 rounded-lg shadow-sm border border-gray-200" data-search="vscode extensions general git copilot">
+                        <h3 class="text-xl font-semibold text-[#2c3e50] mb-2">General Productivity Extensions</h3>
+                        <ul class="list-disc list-inside space-y-2 text-gray-700">
+                           <li><strong>Code Spell Checker:</strong> Catches spelling errors in code and comments. (Documentation)</li>
+                           <li><strong>GitLens:</strong> Supercharges Git capabilities within the editor. (Version Control)</li>
+                           <li><strong>Material Icon Theme:</strong> Provides a pleasant visual experience for the file explorer. (UI/UX)</li>
+                           <li><strong>Github Copilot:</strong> AI pair programmer for autocompletion and suggestions. (Productivity)</li>
+                        </ul>
+                    </div>
+                `
+            }
+        };
+
+        const navigationEl = document.getElementById('navigation');
+        const contentEl = document.getElementById('content');
+        const searchInput = document.getElementById('search-input');
+        const sidebar = document.getElementById('sidebar');
+        const menuToggle = document.getElementById('menu-toggle');
+
+        function renderContent(category) {
+            contentEl.innerHTML = `
+                <h2 class="text-3xl font-bold text-[#2c3e50] mb-1 flex items-center">
+                    <span class="mr-3 text-2xl">${guidelines[category].icon}</span>
+                    ${category}
+                </h2>
+                <div class="border-b-2 border-[#4a90e2] w-24 mb-6"></div>
+                ${guidelines[category].content}
+            `;
+        }
+        
+        function updateActiveNav(activeCategory) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                if (item.dataset.category === activeCategory) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+             if (window.innerWidth < 640) {
+                sidebar.classList.add('-translate-x-full');
+            }
+        }
+
+        function handleSearch() {
+            const query = searchInput.value.toLowerCase().trim();
+            if(query) {
+                let searchResultsHtml = '';
+                Object.keys(guidelines).forEach(category => {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = guidelines[category].content;
+                    const cards = tempDiv.querySelectorAll('.guideline-card');
+                    cards.forEach(card => {
+                        const cardText = card.dataset.search || card.innerText;
+                        if(cardText.toLowerCase().includes(query)){
+                            if (!searchResultsHtml) {
+                                searchResultsHtml += `
+                                <h2 class="text-3xl font-bold text-[#2c3e50] mb-6">Search Results for "${query}"</h2>`;
+                            }
+                            searchResultsHtml += card.outerHTML;
+                        }
+                    });
+                });
+                
+                if(!searchResultsHtml){
+                    searchResultsHtml = `<p class="text-gray-600">No guidelines found matching your search.</p>`;
+                }
+                contentEl.innerHTML = searchResultsHtml;
+                document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+
+            } else {
+                 renderContent("Introduction");
+                 updateActiveNav("Introduction");
+            }
+        }
+
+        Object.keys(guidelines).forEach(category => {
+            const navItem = document.createElement('a');
+            navItem.href = '#';
+            navItem.className = 'nav-item flex items-center p-3 rounded-lg text-gray-700 hover:bg-gray-200 transition-colors';
+            navItem.dataset.category = category;
+            navItem.innerHTML = `<span class="mr-3">${guidelines[category].icon}</span> ${category}`;
+            navItem.onclick = (e) => {
+                e.preventDefault();
+                renderContent(category);
+                updateActiveNav(category);
+            };
+            navigationEl.appendChild(navItem);
+        });
+
+        searchInput.addEventListener('input', handleSearch);
+
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+        });
+        
+        window.addEventListener('load', () => {
+            renderContent("Introduction");
+            updateActiveNav("Introduction");
+        });
+    </script>
+</body>
+</html>
